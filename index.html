@@ -244,7 +244,8 @@
 
     .btn:focus-visible,
     input:focus-visible,
-    select:focus-visible {
+    select:focus-visible,
+    textarea:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -270,6 +271,12 @@
       border-radius: 8px;
       background: var(--surface);
       color: var(--ink);
+    }
+
+    .form-control:disabled {
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: not-allowed;
     }
 
     .form-error {
@@ -929,6 +936,106 @@
       padding: 4px;
     }
 
+    /* Typed Answer Input & Admin Controls */
+    .text-answer-box {
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .text-answer-box:focus-within {
+      border-color: var(--brand);
+      background: var(--brand-light);
+    }
+
+    .text-answer-input {
+      font-size: var(--q-font-size, 18px);
+      font-weight: 600;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      width: 100%;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .text-answer-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .q-type-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .q-type-pill.text-type {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .admin-lock-card {
+      max-width: 520px;
+      margin: var(--space-6) auto;
+    }
+
+    .admin-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-6);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+    }
+
+    .duration-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+    }
+
+    .duration-config-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: var(--space-3);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      margin-bottom: var(--space-2);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
     /* In-page Modal */
     .modal-backdrop {
       position: fixed;
@@ -969,7 +1076,7 @@
       margin-top: var(--space-6);
     }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
 
   <!-- Official Top Header -->
@@ -995,7 +1102,7 @@
             อัปโหลดรูปภาพข้อสอบ
           </button>
           <button type="button" class="nav-tab" data-view="sheetConfigView" id="tabConfigBtn">
-            ตั้งค่าฐานข้อมูล Google Sheet
+            ตั้งค่าฐานข้อมูล Google Sheet (Admin)
           </button>
         </nav>
       </div>
@@ -1049,6 +1156,22 @@
               </div>
             </div>
 
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); margin-top: var(--space-4);">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">เวลาทำแบบทดสอบ (กำหนดโดยผู้ดูแลระบบ)</label>
+                <div id="loginDurationDisplay" style="padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); font-size: 14px; font-weight: 600; color: var(--ink);">
+                  15 นาที
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">ระบบจัดเรียงข้อสอบ</label>
+                <div id="loginShuffleBadge" style="padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); font-size: 14px; font-weight: 600; color: var(--brand);">
+                  สุ่มสลับลำดับข้อสอบอัตโนมัติในรายวิชา
+                </div>
+              </div>
+            </div>
+
             <div style="margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap;">
               <button type="submit" class="btn btn-primary">
                 เริ่มทำแบบทดสอบ O-NET
@@ -1066,16 +1189,16 @@
             โปรดอ่านคำชี้แจงก่อนกดปุ่มเริ่มทำแบบทดสอบ
           </p>
           <ul class="instructions-list">
-            <li><strong>การจับเวลา:</strong> ระบบจะเริ่มนับเวลาถอยหลังทันทีเมื่อเข้าสู่ห้องสอบ หากหมดเวลาระบบจะส่งกระดาษคำตอบอัตโนมัติ</li>
-            <li><strong>แถบกระดาษคำตอบ (Answer Matrix):</strong> สามารถคลิกที่หมายเลขข้อเพื่อข้ามไปทำข้อที่ต้องการได้ทันที</li>
-            <li><strong>ปุ่มติดธงทบทวน (Flag for Review):</strong> หากไม่แน่ใจข้อใด สามารถกดปุ่มติดธงสีส้มไว้เพื่อกลับมาทบทวนก่อนส่งข้อสอบ</li>
-            <li><strong>การเชื่อมต่อ Google Sheet:</strong> สามารถผูก URL ของ Google Apps Script Web App ได้ที่แท็บ <em>"ตั้งค่าฐานข้อมูล Google Sheet"</em> เพื่อดึงข้อสอบจริงและบันทึกคะแนนลงชีตอัตโนมัติ</li>
+            <li><strong>รูปแบบข้อสอบ:</strong> รองรับทั้งข้อสอบแบบปรนัยเลือกตอบ (4 ตัวเลือก) และข้อสอบแบบอัตนัยพิมพ์คำตอบ</li>
+            <li><strong>การสุ่มข้อสอบและจับเวลา:</strong> ระบบสุ่มสลับลำดับข้อสอบในแต่ละรายวิชาให้อัตโนมัติ พร้อมนับเวลาถอยหลังตามเวลาที่กำหนด</li>
+            <li><strong>แถบกระดาษคำตอบและติดธงทบทวน:</strong> คลิกหมายเลขข้อเพื่อข้ามข้อได้ทันที และกดติดธงสีส้มไว้ทบทวนข้อที่ไม่แน่ใจก่อนส่งได้</li>
+            <li><strong>สิทธิ์ผู้ดูแลระบบ (Admin):</strong> การตั้งค่าลิงก์ฐานข้อมูล Google Sheet และการล็อกเวลาสอบสงวนสิทธิ์เฉพาะผู้ดูแลระบบ (Admin) โดยลิงก์ที่บันทึกไว้จะคงอยู่ตลอดจนกว่าแอดมินจะเปลี่ยนแปลง</li>
           </ul>
 
           <div style="margin-top: var(--space-6); padding: var(--space-4); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; font-size: 13px;">
             <div style="font-weight: 700; color: var(--brand); margin-bottom: 4px;">สถานะการเชื่อมต่อฐานข้อมูลปัจจุบัน:</div>
             <div id="loginSyncInfo" style="color: var(--muted);">
-              กำลังใช้คลังข้อสอบจำลองในเครื่อง (Sample Data 4 วิชา วิชาละ 5 ข้อ) และเก็บประวัติการสอบในเซสชันปัจจุบัน
+              กำลังใช้คลังข้อสอบจำลองในเครื่อง (Sample Data 4 วิชา วิชาละ 6 ข้อ ทั้งแบบเลือกตอบและพิมพ์ตอบ)
             </div>
           </div>
         </div>
@@ -1104,10 +1227,13 @@
         </div>
 
         <div class="exam-grid">
-          <!-- Left: Question Stem & Choices -->
+          <!-- Left: Question Stem & Choices / Typed Input -->
           <div class="card" id="questionCard">
             <div class="question-header">
-              <span class="question-num-badge" id="qNumberBadge">ข้อที่ 1 / 5</span>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="question-num-badge" id="qNumberBadge">ข้อที่ 1 / 6</span>
+                <span class="q-type-pill" id="qTypeBadge">ปรนัยเลือกตอบ</span>
+              </div>
               <span class="question-standard" id="qStandardText">มาตรฐานการเรียนรู้ O-NET</span>
             </div>
 
@@ -1119,6 +1245,12 @@
 
             <div class="choices-list" id="choicesContainer" role="radiogroup" aria-label="ตัวเลือกคำตอบ">
               <!-- Populated by JS -->
+            </div>
+
+            <div id="textAnswerBox" class="text-answer-box" style="display: none;">
+              <label class="form-label" for="textAnswerInput">พิมพ์คำตอบของคุณ:</label>
+              <input type="text" id="textAnswerInput" class="form-control text-answer-input" placeholder="พิมพ์คำตอบที่นี่..." autocomplete="off">
+              <div class="text-answer-hint">ระบบบันทึกคำตอบอัตโนมัติทันทีที่พิมพ์ สามารถกลับมาตรวจทานหรือแก้ไขได้ก่อนส่งกระดาษคำตอบ</div>
             </div>
 
             <div class="question-footer">
@@ -1155,7 +1287,7 @@
             </div>
 
             <div class="progress-summary">
-              <span>ตอบแล้ว: <strong id="answeredCountText">0 / 5</strong> ข้อ</span>
+              <span>ตอบแล้ว: <strong id="answeredCountText">0 / 6</strong> ข้อ</span>
               <span>ติดธง: <strong id="flaggedCountText">0</strong> ข้อ</span>
             </div>
 
@@ -1177,7 +1309,7 @@
           <div style="text-align: right;">
             <div style="font-size: 13px; color: #cbd5e1;">คะแนนที่ได้ (เต็ม 100 คะแนน)</div>
             <div class="score-big" id="resultScoreBig">0 / 100</div>
-            <div style="font-size: 14px; color: #fde68a;" id="resultRawCount">ตอบถูก 0 จาก 5 ข้อ</div>
+            <div style="font-size: 14px; color: #fde68a;" id="resultRawCount">ตอบถูก 0 จาก 6 ข้อ</div>
           </div>
         </div>
 
@@ -1205,13 +1337,13 @@
       </div>
     </section>
 
-    <!-- VIEW 1.5: UPLOAD QUESTION ACCOMPANYING IMAGES -->
+    <!-- VIEW 1.5: UPLOAD QUESTION ACCOMPANYING IMAGES & ADD QUESTIONS -->
     <section id="questionImageView" class="view-section">
       <div class="login-layout">
         <div class="card">
-          <h2 class="section-title">อัปโหลดรูปภาพประกอบข้อสอบ</h2>
+          <h2 class="section-title">จัดการข้อสอบและอัปโหลดรูปภาพประกอบ</h2>
           <p class="section-subtitle">
-            เลือกรายวิชาและข้อสอบที่ต้องการแนบรูปภาพประกอบ (รองรับไฟล์ JPG, PNG, WEBP, GIF) ระบบจะย่อขนาดอัตโนมัติเพื่อให้แสดงผลรวดเร็วและบันทึกลง Google Sheet ได้ทันที
+            เลือกรายวิชาและข้อสอบที่ต้องการแนบรูปภาพประกอบ (รองรับไฟล์ JPG, PNG, WEBP, GIF) หรือเพิ่มข้อสอบใหม่ทั้งแบบเลือกตอบและแบบพิมพ์คำตอบ
           </p>
 
           <div class="mode-switch" role="tablist" aria-label="โหมดการจัดการรูปภาพข้อสอบ">
@@ -1219,7 +1351,7 @@
               แนบรูปภาพให้ข้อสอบที่มีอยู่
             </button>
             <button type="button" class="mode-switch-btn" id="modeCreateNewQBtn" data-mode="create">
-              เพิ่มข้อสอบใหม่พร้อมรูปภาพ
+              เพิ่มข้อสอบใหม่ (เลือกตอบ / พิมพ์ตอบ)
             </button>
           </div>
 
@@ -1239,9 +1371,18 @@
 
           <!-- Mode B: Create new question with image -->
           <div id="createNewQuestionFields" style="display: none;">
-            <div class="form-group">
-              <label class="form-label" for="newQStandard">มาตรฐาน / ตัวชี้วัด</label>
-              <input type="text" id="newQStandard" class="form-control" placeholder="เช่น ว 2.2 ม.3/1 หรือ ค 1.1 ป.6/1">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3);">
+              <div class="form-group">
+                <label class="form-label" for="newQTypeSelect">รูปแบบข้อสอบ</label>
+                <select id="newQTypeSelect" class="form-control">
+                  <option value="choice">ปรนัยเลือกตอบ (4 ตัวเลือก)</option>
+                  <option value="text">อัตนัยพิมพ์คำตอบ (พิมพ์ตอบเอง)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newQStandard">มาตรฐาน / ตัวชี้วัด</label>
+                <input type="text" id="newQStandard" class="form-control" placeholder="เช่น ว 2.2 ม.3/1 หรือ ค 1.1 ป.6/1">
+              </div>
             </div>
 
             <div class="form-group">
@@ -1249,26 +1390,26 @@
               <textarea id="newQStem" class="form-control" rows="3" placeholder="พิมพ์คำถามหรือโจทย์ข้อสอบ..."></textarea>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3);">
-              <div class="form-group">
-                <label class="form-label" for="newQChoice1">ตัวเลือกที่ 1 <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="newQChoice1" class="form-control" placeholder="คำตอบตัวเลือกที่ 1">
+            <div id="newQChoicesBlock">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3);">
+                <div class="form-group">
+                  <label class="form-label" for="newQChoice1">ตัวเลือกที่ 1 <span style="color:var(--danger)">*</span></label>
+                  <input type="text" id="newQChoice1" class="form-control" placeholder="คำตอบตัวเลือกที่ 1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newQChoice2">ตัวเลือกที่ 2 <span style="color:var(--danger)">*</span></label>
+                  <input type="text" id="newQChoice2" class="form-control" placeholder="คำตอบตัวเลือกที่ 2">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newQChoice3">ตัวเลือกที่ 3 <span style="color:var(--danger)">*</span></label>
+                  <input type="text" id="newQChoice3" class="form-control" placeholder="คำตอบตัวเลือกที่ 3">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="newQChoice4">ตัวเลือกที่ 4 <span style="color:var(--danger)">*</span></label>
+                  <input type="text" id="newQChoice4" class="form-control" placeholder="คำตอบตัวเลือกที่ 4">
+                </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="newQChoice2">ตัวเลือกที่ 2 <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="newQChoice2" class="form-control" placeholder="คำตอบตัวเลือกที่ 2">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="newQChoice3">ตัวเลือกที่ 3 <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="newQChoice3" class="form-control" placeholder="คำตอบตัวเลือกที่ 3">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="newQChoice4">ตัวเลือกที่ 4 <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="newQChoice4" class="form-control" placeholder="คำตอบตัวเลือกที่ 4">
-              </div>
-            </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-3);">
               <div class="form-group">
                 <label class="form-label" for="newQAnswer">เฉลยข้อที่ถูก</label>
                 <select id="newQAnswer" class="form-control">
@@ -1278,14 +1419,22 @@
                   <option value="3">ตัวเลือกที่ 4</option>
                 </select>
               </div>
+            </div>
+
+            <div id="newQTextAnswerBlock" style="display: none;">
               <div class="form-group">
-                <label class="form-label" for="newQExplanation">คำอธิบายเฉลย</label>
-                <input type="text" id="newQExplanation" class="form-control" placeholder="อธิบายแนวคิดหรือวิธีทำ...">
+                <label class="form-label" for="newQCorrectText">เฉลยคำตอบที่ถูกต้อง (สำหรับตรวจคำตอบที่ผู้สอบพิมพ์) <span style="color:var(--danger)">*</span></label>
+                <input type="text" id="newQCorrectText" class="form-control" placeholder="เช่น 200 หรือใส่หลายคำตอบที่ยอมรับได้คั่นด้วย | เช่น 200|200 จูล">
               </div>
             </div>
 
+            <div class="form-group">
+              <label class="form-label" for="newQExplanation">คำอธิบายเฉลย</label>
+              <input type="text" id="newQExplanation" class="form-control" placeholder="อธิบายแนวคิดหรือวิธีทำ...">
+            </div>
+
             <div id="newQFormError" class="form-error" style="margin-bottom: var(--space-3);">
-              กรุณากรอกโจทย์ข้อสอบและตัวเลือกทั้ง 4 ข้อให้ครบถ้วน
+              กรุณากรอกข้อมูลโจทย์และคำตอบที่กำหนดให้ครบถ้วน
             </div>
           </div>
 
@@ -1348,98 +1497,171 @@
       </div>
     </section>
 
-    <!-- VIEW 2: GOOGLE SHEET DATABASE CONFIGURATION & APPS SCRIPT -->
+    <!-- VIEW 2: GOOGLE SHEET DATABASE CONFIGURATION & APPS SCRIPT (ADMIN ONLY) -->
     <section id="sheetConfigView" class="view-section">
-      <div class="login-layout">
-        <div class="card">
-          <h2 class="section-title">ตั้งค่าการเชื่อมต่อฐานข้อมูล Google Sheet</h2>
-          <p class="section-subtitle">
-            เชื่อมต่อเว็บแอปเข้ากับ Google Sheets ผ่าน Google Apps Script Web App URL เพื่อดึงโจทย์ข้อสอบจากชีต <code>Questions</code> และบันทึกผลสอบลงชีต <code>Responses</code>
-          </p>
+      <!-- Admin Authentication Gate -->
+      <div id="adminLockPanel" class="card admin-lock-card">
+        <h2 class="section-title">เข้าสู่ระบบผู้ดูแลระบบ (Admin Only)</h2>
+        <p class="section-subtitle" style="margin-bottom: var(--space-4);">
+          การตั้งค่าลิงก์ฐานข้อมูล Google Sheet การล็อกเวลาสอบ และการตั้งค่าระบบ สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น
+        </p>
 
+        <form id="adminLoginForm" novalidate>
           <div class="form-group">
-            <label class="form-label" for="scriptUrlInput">Google Apps Script Web App URL (ลงท้ายด้วย <code>/exec</code>)</label>
-            <input type="url" id="scriptUrlInput" class="form-control" placeholder="วางลิงก์ Web App URL ที่ได้จากการ Deploy (ลงท้ายด้วย /exec)">
-            <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">
-              หากเว้นว่างไว้ ระบบจะทำงานใน <strong>โหมดฐานข้อมูลจำลอง (Sample Data)</strong> เพื่อให้คุณทดสอบระบบสอบ O-NET ได้ทันที
+            <label class="form-label" for="adminPassInput">รหัสผ่านผู้ดูแลระบบ (Admin Password)</label>
+            <input type="password" id="adminPassInput" class="form-control" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ..." autocomplete="current-password" required>
+            <div id="adminPassError" class="form-error">รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</div>
+          </div>
+
+          <div id="adminDefaultPassHint" style="padding: 10px 12px; border-radius: 8px; background: var(--warning-bg); color: var(--warning); border: 1px solid #fcd34d; font-size: 13px; margin-bottom: var(--space-4);">
+            <strong>สำหรับการตั้งค่าครั้งแรก:</strong> รหัสผ่านเริ่มต้นคือ <code>admin1234</code> (เมื่อเข้าสู่ระบบแล้วสามารถเปลี่ยนรหัสผ่านใหม่เพื่อซ่อนข้อความนี้ได้ทันที)
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            ปลดล็อกหน้าตั้งค่าผู้ดูแลระบบ
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminUnlockedContent" style="display: none;">
+        <div class="admin-status-bar">
+          <div>
+            <strong style="color: var(--brand);">โหมดผู้ดูแลระบบ (Admin Unlocked)</strong>
+            <span style="font-size: 13px; color: var(--muted); margin-left: 8px;">ลิงก์ฐานข้อมูลและการตั้งค่าจะถูกจดจำถาวรในเครื่องนี้จนกว่าแอดมินจะแก้ไข</span>
+          </div>
+          <button type="button" id="lockAdminBtn" class="btn btn-secondary" style="padding: 7px 14px; font-size: 13px;">
+            ล็อกหน้าตั้งค่า (ออกจากโหมด Admin)
+          </button>
+        </div>
+
+        <div class="login-layout">
+          <div class="card">
+            <h2 class="section-title">ตั้งค่าการเชื่อมต่อฐานข้อมูล Google Sheet</h2>
+            <p class="section-subtitle">
+              เชื่อมต่อเว็บแอปเข้ากับ Google Sheets ผ่าน Google Apps Script Web App URL เพื่อดึงโจทย์ข้อสอบจากชีต <code>Questions</code> และบันทึกผลสอบลงชีต <code>Responses</code> (ลิงก์จะคงอยู่ตลอดจนกว่าแอดมินจะเปลี่ยน)
+            </p>
+
+            <div class="form-group">
+              <label class="form-label" for="scriptUrlInput">Google Apps Script Web App URL (ลงท้ายด้วย <code>/exec</code>)</label>
+              <input type="url" id="scriptUrlInput" class="form-control" placeholder="วางลิงก์ Web App URL ที่ได้จากการ Deploy (ลงท้ายด้วย /exec)">
+              <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+                ระบบจะบันทึก URL นี้ไว้โดยอัตโนมัติและดึงข้อสอบให้ทุกครั้งที่เปิดเว็บแอป จนกว่าแอดมินจะเปลี่ยนหรือกดสลับกลับ
+              </div>
+            </div>
+
+            <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4);">
+              <button type="button" id="saveUrlAndFetchBtn" class="btn btn-primary">
+                บันทึก URL ถาวรและดึงข้อสอบจาก Google Sheet
+              </button>
+              <button type="button" id="resetToSampleBtn" class="btn btn-secondary">
+                ล้างลิงก์และสลับกลับใช้ชุดข้อสอบจำลอง
+              </button>
+            </div>
+
+            <div id="sheetConnectionFeedback" style="padding: var(--space-3) var(--space-4); border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 14px; margin-bottom: var(--space-6);">
+              สถานะ: <strong>ใช้ข้อมูลจำลองในเครื่อง (Sample Data)</strong> &bull; มีข้อสอบพร้อมใช้งาน 4 รายวิชา
+            </div>
+
+            <!-- Admin Exam Timer & Shuffle Settings -->
+            <div style="border-top: 1px solid var(--border); padding-top: var(--space-4); margin-bottom: var(--space-6);">
+              <h3 class="section-title" style="font-size: 18px;">ตั้งค่าเวลาสอบและการสุ่มข้อสอบ (Admin เท่านั้น)</h3>
+              <p class="section-subtitle" style="margin-bottom: var(--space-3);">
+                กำหนดรูปแบบการสุ่มข้อสอบและเวลาสอบของแต่ละรายวิชา (ผู้เข้าสอบไม่สามารถแก้ไขเวลาสอบเองได้)
+              </p>
+
+              <label class="checkbox-row" for="adminShuffleToggle">
+                <input type="checkbox" id="adminShuffleToggle" checked>
+                <span>สุ่มสลับลำดับข้อสอบในแต่ละรายวิชาโดยอัตโนมัติเมื่อเริ่มสอบ</span>
+              </label>
+
+              <div style="margin-top: var(--space-3);">
+                <div class="form-label" style="margin-bottom: 4px;">เวลาสอบแยกตามรายวิชา (นาที):</div>
+                <div id="adminDurationGrid" class="duration-config-grid"></div>
+              </div>
+
+              <div style="margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+                <button type="button" id="saveExamSettingsBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">
+                  บันทึกตั้งค่าเวลาและการสุ่มข้อสอบ
+                </button>
+                <span id="examSettingsSavedMsg" style="font-size: 13px; font-weight: 600; color: var(--success); display: none;">บันทึกการตั้งค่าเรียบร้อยแล้ว ✓</span>
+              </div>
+            </div>
+
+            <!-- Admin Password Change -->
+            <div style="border-top: 1px solid var(--border); padding-top: var(--space-4); margin-bottom: var(--space-6);">
+              <h3 class="section-title" style="font-size: 17px;">เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Admin Password)</h3>
+              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-top: var(--space-2);">
+                <input type="password" id="newAdminPassInput" class="form-control" style="max-width: 280px;" placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)">
+                <button type="button" id="saveAdminPassBtn" class="btn btn-secondary" style="padding: 9px 14px; font-size: 14px;">
+                  เปลี่ยนรหัสผ่าน Admin
+                </button>
+                <span id="adminPassSavedMsg" style="font-size: 13px; font-weight: 600; color: var(--success); display: none;">อัปเดตรหัสผ่านแล้ว ✓</span>
+              </div>
+            </div>
+
+            <h3 class="section-title" style="font-size: 18px;">ตารางบันทึกผลสอบ (ชีต <code>Responses</code> ล่าสุดในเซสชันนี้)</h3>
+            <p class="section-subtitle" style="margin-bottom: var(--space-3);">
+              ทุกครั้งที่ผู้เข้าสอบกดส่งกระดาษคำตอบ ข้อมูลแถวใหม่จะแสดงที่นี่และถูกส่งแบบ POST ไปยัง Google Sheet ที่ผูกไว้
+            </p>
+            <div class="schema-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>เวลาที่ส่ง (Timestamp)</th>
+                    <th>เลขประจำตัว</th>
+                    <th>ชื่อ-สกุล</th>
+                    <th>โรงเรียน</th>
+                    <th>ระดับชั้น</th>
+                    <th>รหัสวิชา</th>
+                    <th style="text-align: right;">คะแนน (100)</th>
+                    <th>สถานะ Sheet</th>
+                  </tr>
+                </thead>
+                <tbody id="responsesLogTableBody">
+                  <tr>
+                    <td colspan="8" style="text-align: center; color: var(--muted); padding: 20px;">
+                      ยังไม่มีประวัติการส่งกระดาษคำตอบในเซสชันนี้ ลองทำข้อสอบในแท็บ "ห้องสอบออนไลน์" เพื่อดูการบันทึกข้อมูล
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-6);">
-            <button type="button" id="saveUrlAndFetchBtn" class="btn btn-primary">
-              บันทึก URL และดึงข้อสอบจาก Google Sheet
-            </button>
-            <button type="button" id="resetToSampleBtn" class="btn btn-secondary">
-              สลับกลับไปใช้ชุดข้อสอบจำลอง
-            </button>
-          </div>
+          <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2);">
+              <h3 class="section-title" style="font-size: 18px; margin: 0;">โค้ด Google Apps Script (<code>Code.gs</code>)</h3>
+              <button type="button" id="copyGasCodeBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">
+                คัดลอกโค้ด Code.gs
+              </button>
+            </div>
+            <p class="section-subtitle" style="margin-bottom: var(--space-3);">
+              สร้างไฟล์ Google Sheet ใหม่ ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong> วางโค้ดด้านล่างแล้วกด <strong>Deploy &gt; New deployment &gt; Web app</strong> (ตั้งค่า Who has access เป็น <em>Anyone</em>) &bull; รองรับทั้งข้อสอบเลือกตอบและพิมพ์ตอบ (หากเว้น <code>choice_1..4</code> ว่างไว้ หรือระบุ <code>question_type</code> เป็น <code>text</code> ระบบจะปรับเป็นข้อสอบพิมพ์ตอบให้อัตโนมัติ)
+            </p>
 
-          <div id="sheetConnectionFeedback" style="padding: var(--space-3) var(--space-4); border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 14px; margin-bottom: var(--space-6);">
-            สถานะ: <strong>ใช้ข้อมูลจำลองในเครื่อง (Sample Data)</strong> &bull; มีข้อสอบพร้อมใช้งาน 4 รายวิชา
-          </div>
+            <div class="schema-table-wrap" style="margin-bottom: var(--space-3);">
+              <table class="data-table" style="font-size: 12px;">
+                <thead>
+                  <tr>
+                    <th>ชื่อแผ่นงาน (Sheet Tab)</th>
+                    <th>คอลัมน์ A &rarr; M ที่ระบบรองรับ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>Questions</code></td>
+                    <td><code>subject_code, subject_name, q_no, standard, question, choice_1, choice_2, choice_3, choice_4, answer, explanation, image_url, question_type</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>Responses</code></td>
+                    <td><code>timestamp, student_id, student_name, school, grade, subject_code, score_percent, raw_correct, answers_json</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-          <h3 class="section-title" style="font-size: 18px;">ตารางบันทึกผลสอบ (シート <code>Responses</code> ล่าสุดในเซสชันนี้)</h3>
-          <p class="section-subtitle" style="margin-bottom: var(--space-3);">
-            ทุกครั้งที่ผู้เข้าสอบกดส่งกระดาษคำตอบ ข้อมูลแถวใหม่จะแสดงที่นี่และถูกส่งแบบ POST ไปยัง Google Sheet ที่ผูกไว้
-          </p>
-          <div class="schema-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>เวลาที่ส่ง (Timestamp)</th>
-                  <th>เลขประจำตัว</th>
-                  <th>ชื่อ-สกุล</th>
-                  <th>โรงเรียน</th>
-                  <th>ระดับชั้น</th>
-                  <th>รหัสวิชา</th>
-                  <th style="text-align: right;">คะแนน (100)</th>
-                  <th>สถานะ Sheet</th>
-                </tr>
-              </thead>
-              <tbody id="responsesLogTableBody">
-                <tr>
-                  <td colspan="8" style="text-align: center; color: var(--muted); padding: 20px;">
-                    ยังไม่มีประวัติการส่งกระดาษคำตอบในเซสชันนี้ ลองทำข้อสอบในแท็บ "ห้องสอบออนไลน์" เพื่อดูการบันทึกข้อมูล
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2);">
-            <h3 class="section-title" style="font-size: 18px; margin: 0;">โค้ด Google Apps Script (<code>Code.gs</code>)</h3>
-            <button type="button" id="copyGasCodeBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">
-              คัดลอกโค้ด Code.gs
-            </button>
-          </div>
-          <p class="section-subtitle" style="margin-bottom: var(--space-3);">
-            สร้างไฟล์ Google Sheet ใหม่ ไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong> วางโค้ดด้านล่างแล้วกด <strong>Deploy &gt; New deployment &gt; Web app</strong> (ตั้งค่า Who has access เป็น <em>Anyone</em>)
-          </p>
-
-          <div class="schema-table-wrap" style="margin-bottom: var(--space-3);">
-            <table class="data-table" style="font-size: 12px;">
-              <thead>
-                <tr>
-                  <th>ชื่อแผ่นงาน (Sheet Tab)</th>
-                  <th>คอลัมน์ A &rarr; L ที่ระบบสร้างให้อัตโนมัติ</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>Questions</code></td>
-                  <td><code>subject_code, subject_name, q_no, standard, question, choice_1, choice_2, choice_3, choice_4, answer, explanation, image_url</code></td>
-                </tr>
-                <tr>
-                  <td><code>Responses</code></td>
-                  <td><code>timestamp, student_id, student_name, school, grade, subject_code, score_percent, raw_correct, answers_json</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <pre class="code-block-wrap" id="gasCodeBlock"><code>function doGet(e) {
+            <pre class="code-block-wrap" id="gasCodeBlock"><code>function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Questions');
   if (!sheet) {
@@ -1448,15 +1670,23 @@
   }
   var rows = sheet.getDataRange().getValues();
   var headers = rows.shift();
-  var questions = rows.map(function(r) {
+  var questions = rows.filter(function(r) {
+    return String(r[0] || '').trim() !== '' || String(r[4] || '').trim() !== '';
+  }).map(function(r) {
+    var c1 = String(r[5] || ''), c2 = String(r[6] || ''), c3 = String(r[7] || ''), c4 = String(r[8] || '');
+    var rawAns = (r[9] !== undefined && r[9] !== null) ? String(r[9]).trim() : '';
+    var typeCol = String(r[12] || '').trim().toLowerCase();
+    var isText = (typeCol === 'text' || typeCol === 'พิมพ์ตอบ' || (c1 === '' && c2 === '' && c3 === '' && c4 === ''));
     return {
       subjectCode: String(r[0] || ''),
       subjectName: String(r[1] || ''),
       qNo: Number(r[2] || 1),
       standard: String(r[3] || ''),
       stem: String(r[4] || ''),
-      choices: [String(r[5] || ''), String(r[6] || ''), String(r[7] || ''), String(r[8] || '')],
-      answerIndex: Number(r[9] || 1) - 1,
+      choices: [c1, c2, c3, c4],
+      answerIndex: isText ? 0 : (Number(rawAns || 1) - 1),
+      correctText: rawAns,
+      questionType: isText ? 'text' : 'choice',
       explanation: String(r[10] || ''),
       imageUrl: String(r[11] || '')
     };
@@ -1473,8 +1703,10 @@ function doPost(e) {
     var qSheet = ss.getSheetByName('Questions');
     if (!qSheet) {
       qSheet = ss.insertSheet('Questions');
-      qSheet.appendRow(['subject_code','subject_name','q_no','standard','question','choice_1','choice_2','choice_3','choice_4','answer','explanation','image_url']);
+      qSheet.appendRow(['subject_code','subject_name','q_no','standard','question','choice_1','choice_2','choice_3','choice_4','answer','explanation','image_url','question_type']);
     }
+    var isTextQ = payload.questionType === 'text';
+    var ansCell = isTextQ ? String(payload.correctText || '') : (Number(payload.answerIndex || 0) + 1);
     if (payload.action === 'addQuestion') {
       qSheet.appendRow([
         payload.subjectCode,
@@ -1482,13 +1714,14 @@ function doPost(e) {
         payload.qNo,
         payload.standard,
         payload.stem,
-        payload.choices[0],
-        payload.choices[1],
-        payload.choices[2],
-        payload.choices[3],
-        Number(payload.answerIndex) + 1,
+        isTextQ ? '' : payload.choices[0],
+        isTextQ ? '' : payload.choices[1],
+        isTextQ ? '' : payload.choices[2],
+        isTextQ ? '' : payload.choices[3],
+        ansCell,
         payload.explanation || '',
-        payload.imageUrl || ''
+        payload.imageUrl || '',
+        isTextQ ? 'text' : 'choice'
       ]);
       return ContentService.createTextOutput(JSON.stringify({ status: 'question_added' }))
         .setMimeType(ContentService.MimeType.JSON);
@@ -1507,13 +1740,14 @@ function doPost(e) {
       payload.qNo,
       payload.standard || '',
       payload.stem || '',
-      (payload.choices && payload.choices[0]) || '',
-      (payload.choices && payload.choices[1]) || '',
-      (payload.choices && payload.choices[2]) || '',
-      (payload.choices && payload.choices[3]) || '',
-      Number(payload.answerIndex || 0) + 1,
+      isTextQ ? '' : ((payload.choices && payload.choices[0]) || ''),
+      isTextQ ? '' : ((payload.choices && payload.choices[1]) || ''),
+      isTextQ ? '' : ((payload.choices && payload.choices[2]) || ''),
+      isTextQ ? '' : ((payload.choices && payload.choices[3]) || ''),
+      ansCell,
       payload.explanation || '',
-      payload.imageUrl || ''
+      payload.imageUrl || '',
+      isTextQ ? 'text' : 'choice'
     ]);
     return ContentService.createTextOutput(JSON.stringify({ status: 'image_saved_new_row' }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -1538,6 +1772,7 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ status: 'saved' }))
     .setMimeType(ContentService.MimeType.JSON);
 }</code></pre>
+          </div>
         </div>
       </div>
     </section>
@@ -1560,7 +1795,10 @@ function doPost(e) {
 
   <script>
     (function() {
-      // Sample O-NET Question Bank (Clearly labeled Sample Data fallback when no live Google Sheet URL is set)
+      const STORAGE_KEY = 'onet_digital_testing_admin_config_v1';
+      const DEFAULT_ADMIN_PASS = 'admin1234';
+
+      // Sample O-NET Question Bank (Includes both Multiple Choice & Typed-Answer questions)
       const SAMPLE_SUBJECTS = [
         {
           code: 'THAI-01',
@@ -1568,6 +1806,7 @@ function doPost(e) {
           durationMinutes: 15,
           questions: [
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 การอ่าน (มาตรฐาน ท 1.1)',
               stem: 'ข้อความต่อไปนี้ส่วนใดเป็นการแสดง "ข้อคิดเห็น"\n(1) โรคไข้เลือดออกมียุงลายเป็นพาหะนำโรคที่สำคัญ\n(2) ผู้ป่วยมักมีอาการไข้สูงเฉียบพลันติดต่อกันหลายวัน\n(3) การกำจัดแหล่งเพาะพันธุ์ลูกน้ำยุงลายเป็นวิธีป้องกันที่ได้ผลดีที่สุดและทุกครัวเรือนควรทำทันที\n(4) กระทรวงสาธารณสุขรายงานจำนวนผู้ป่วยเพิ่มขึ้นในฤดูฝน',
               choices: [
@@ -1580,6 +1819,7 @@ function doPost(e) {
               explanation: 'ส่วนที่ (3) มีคำแสดงการประเมินค่าและข้อเสนอแนะ ("ได้ผลดีที่สุด", "ควรทำทันที") จึงเป็นข้อคิดเห็น ส่วนข้ออื่นๆ เป็นข้อเท็จจริง'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 4 หลักการใช้ภาษาไทย (มาตรฐาน ท 4.1)',
               stem: 'ข้อใดใช้คำราชาศัพท์สำหรับพระมหากษัตริย์ได้ถูกต้องตามหลักภาษาไทย',
               choices: [
@@ -1589,9 +1829,10 @@ function doPost(e) {
                 'พระบรมราชานุเคราะห์'
               ],
               answerIndex: 1,
-              explanation: 'คำว่า "เสด็จพระราชดำเนิน" และ "พระบรมราชานุเคราะห์" ใช้ถูกต้อง แต่ในบริบทกริยาราชาศัพท์ "เสด็จพระราชดำเนิน" เป็นคำกริยาราชาศัพท์ที่สมบูรณ์ (ส่วน "พระราชนิพนธ์" เป็นคำนาม หากเติมทรงต้องไม่ซ้ำกริยาราชาศัพท์)'
+              explanation: 'คำว่า "เสด็จพระราชดำเนิน" เป็นคำกริยาราชาศัพท์ที่สมบูรณ์ (ส่วน "พระราชนิพนธ์" เป็นคำนาม หากเติมทรงต้องไม่ซ้ำกริยาราชาศัพท์)'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 2 การเขียน (มาตรฐาน ท 2.1)',
               stem: 'สำนวนไทยในข้อใดมีความหมายตรงกับพฤติกรรม "การทำงานหรือแก้ปัญหาเฉพาะหน้าให้พ้นไปคราวหนึ่งๆ โดยไม่คิดแก้ไขที่ต้นเหตุอย่างถาวร"',
               choices: [
@@ -1604,6 +1845,7 @@ function doPost(e) {
               explanation: '"ขายผ้าเอาหน้ารอด" หมายถึง การทำพอให้พ้นภาระหรือเอาตัวรอดไปได้เฉพาะหน้าครั้งหนึ่งๆ'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 4 หลักการใช้ภาษาไทย (คำสมาส-สนธิ)',
               stem: 'คำในข้อใดต่อไปนี้เป็น "คำซ้อนเพื่อความหมาย" ทุกคำ',
               choices: [
@@ -1616,6 +1858,7 @@ function doPost(e) {
               explanation: 'บ้านเรือน ถ้วยชาม และเท็จจริง เกิดจากการนำคำมูลที่มีความหมายใกล้เคียงกันหรือตรงข้ามกันมาซ้อนกัน'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 5 วรรณคดีและวรรณกรรม (มาตรฐาน ท 5.1)',
               stem: 'บทร้อยกรองต่อไปนี้ปรากฏภาพพจน์ชนิดใดเด่นชัดที่สุด\n"สายลมหนาวพัดโบกโยกยอดไม้  ใบไม้ร่วงกระซิบสั่งดังแผ่วผิว"',
               choices: [
@@ -1626,6 +1869,15 @@ function doPost(e) {
               ],
               answerIndex: 2,
               explanation: 'คำว่า "ใบไม้ร่วงกระซิบสั่ง" เป็นการกำหนดให้สิ่งไม่มีชีวิตแสดงกริยาอาการเหมือนมนุษย์ เรียกว่า บุคคลวัต หรือ บุคลาธิษฐาน'
+            },
+            {
+              questionType: 'text',
+              standard: 'สาระที่ 4 หลักการใช้ภาษาไทย (อัตนัยพิมพ์คำตอบ)',
+              stem: 'โคลงสี่สุภาพ 1 บท มีจำนวนคำบังคับตามแผนผังฉันทลักษณ์ทั้งหมดกี่คำ (ไม่นับคำสร้อย พิมพ์เฉพาะตัวเลข)',
+              choices: ['', '', '', ''],
+              answerIndex: 0,
+              correctText: '30|๓๐',
+              explanation: 'โคลงสี่สุภาพ 1 บท มี 4 บาท (บาทที่ 1-3 บาทละ 7 คำ และบาทที่ 4 มี 9 คำ) รวมคำบังคับทั้งหมด 30 คำ'
             }
           ]
         },
@@ -1635,6 +1887,7 @@ function doPost(e) {
           durationMinutes: 20,
           questions: [
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 จำนวนและพีชคณิต (มาตรฐาน ค 1.1)',
               stem: 'ร้านค้าแห่งหนึ่งติดราคากระเป๋านักเรียนไว้ 1,200 บาท เมื่อซื้อด้วยเงินสดร้านค้าลดราคาให้ 15% ผู้ซื้อจะต้องจ่ายเงินสดกี่บาท',
               choices: [
@@ -1647,6 +1900,7 @@ function doPost(e) {
               explanation: 'ส่วนลด 15% ของ 1,200 บาท = (15/100) × 1,200 = 180 บาท ดังนั้นจ่ายเงินจริง 1,200 - 180 = 1,020 บาท'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 จำนวนและพีชคณิต (สมการเชิงเส้น)',
               stem: 'ถ้า 3(2x - 4) = 18 แล้วค่าของ x ตรงกับข้อใด',
               choices: [
@@ -1659,6 +1913,7 @@ function doPost(e) {
               explanation: 'จาก 3(2x - 4) = 18 จะได้ 2x - 4 = 6 -> 2x = 10 -> x = 5'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 2 การวัดและเรขาคณิต (มาตรฐาน ค 2.1)',
               stem: 'สนามหญ้ารูปสี่เหลี่ยมผืนผ้ากว้าง 14 เมตร ยาว 25 เมตร ต้องการทำทางเดินโรยกรวดล้อมรอบด้านนอกสนามกว้าง 1 เมตรเท่ากันโดยตลอด พื้นที่ของสนามหญ้าเดิมมีค่ากี่ตารางเมตร',
               choices: [
@@ -1671,6 +1926,7 @@ function doPost(e) {
               explanation: 'พื้นที่สนามหญ้ารูปสี่เหลี่ยมผืนผ้าเดิม = กว้าง × ยาว = 14 × 25 = 350 ตารางเมตร'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 3 สถิติและความน่าจะเป็น (มาตรฐาน ค 3.1)',
               stem: 'ข้อมูลคะแนนสอบย่อยของนักเรียน 5 คน คือ 12, 15, 15, 18 และ 20 คะแนน ค่าเฉลี่ยเลขคณิตของคะแนนชุดนี้เท่ากับข้อใด',
               choices: [
@@ -1683,6 +1939,7 @@ function doPost(e) {
               explanation: 'ผลรวมคะแนน = 12 + 15 + 15 + 18 + 20 = 80 คะแนน หารด้วยจำนวนนักเรียน 5 คน ได้ค่าเฉลี่ย = 80 / 5 = 16.0 คะแนน'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 3 สถิติและความน่าจะเป็น (มาตรฐาน ค 3.2)',
               stem: 'ทอดลูกเต๋าเที่ยงตรง 1 ลูก 1 ครั้ง ความน่าจะเป็นที่จะได้แต้มเป็นจำนวนเฉพาะมีค่าเท่าใด',
               choices: [
@@ -1693,6 +1950,15 @@ function doPost(e) {
               ],
               answerIndex: 2,
               explanation: 'แต้มบนลูกเต๋าทั้งหมดคือ {1, 2, 3, 4, 5, 6} จำนวนเฉพาะได้แก่ {2, 3, 5} มี 3 ตัว ดังนั้นความน่าจะเป็น = 3/6 = 1/2'
+            },
+            {
+              questionType: 'text',
+              standard: 'สาระที่ 1 จำนวนและพีชคณิต (อัตนัยพิมพ์คำตอบ)',
+              stem: 'กำหนดให้สมการ 5x - 15 = 45 จงหาค่าของ x (พิมพ์เฉพาะตัวเลขคำตอบ)',
+              choices: ['', '', '', ''],
+              answerIndex: 0,
+              correctText: '12|๑๒',
+              explanation: 'จาก 5x - 15 = 45 จะได้ 5x = 60 ดังนั้น x = 60 / 5 = 12'
             }
           ]
         },
@@ -1702,6 +1968,7 @@ function doPost(e) {
           durationMinutes: 15,
           questions: [
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ (มาตรฐาน ว 1.2)',
               stem: 'ออร์แกเนลล์ใดพบเฉพาะในเซลล์พืชแต่ไม่พบในเซลล์สัตว์ และทำหน้าที่สร้างอาหารผ่านกระบวนการสังเคราะห์ด้วยแสง',
               choices: [
@@ -1714,6 +1981,7 @@ function doPost(e) {
               explanation: 'คลอโรพลาสต์มีรงควัตถุคลอโรฟิลล์ ทำหน้าที่สังเคราะห์ด้วยแสงและพบในเซลล์พืชแต่ไม่พบในเซลล์สัตว์'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 2 วิทยาศาสตร์กายภาพ (มาตรฐาน ว 2.1)',
               stem: 'การเปลี่ยนแปลงของสารในข้อใดจัดเป็นการเกิด "ปฏิกิริยาเคมี" (การเปลี่ยนแปลงทางเคมี)',
               choices: [
@@ -1726,6 +1994,7 @@ function doPost(e) {
               explanation: 'การเกิดสนิมเหล็กได้สารใหม่คือเหล็กออกไซด์ซึ่งมีสมบัติต่างไปจากเดิม จึงเป็นการเปลี่ยนแปลงทางเคมี'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 2 วิทยาศาสตร์กายภาพ (แรงและการเคลื่อนที่)',
               stem: 'ออกแรงผลักกล่องมวล 10 กิโลกรัม บนพื้นลื่นไร้แรงเสียดทานด้วยแรงขนาด 30 นิวตัน กล่องจะเคลื่อนที่ด้วยความเร่งกี่เมตรต่อวินาทีกำลังสอง (m/s²)',
               choices: [
@@ -1738,6 +2007,7 @@ function doPost(e) {
               explanation: 'จากกฎของนิวตัน F = ma จะได้ a = F / m = 30 / 10 = 3.0 m/s²'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 3 วิทยาศาสตร์โลก และอวกาศ (มาตรฐาน ว 3.2)',
               stem: 'ชั้นบรรยากาศของโลกชั้นใดที่มีปรากฏการณ์ทางลมฟ้าอากาศ เช่น เมฆ ฝน และพายุ เกิดขึ้นมากที่สุด',
               choices: [
@@ -1750,6 +2020,7 @@ function doPost(e) {
               explanation: 'ชั้นโทรโพสเฟียร์อยู่ชิดพื้นผิวโลกมากที่สุด มีไอน้ำหนาแน่น จึงเกิดปรากฏการณ์ลมฟ้าอากาศสำคัญทั้งหมด'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 วิทยาศาสตร์ชีวภาพ (ระบบนิเวศ)',
               stem: 'ในโซ่อาหาร "หญ้า -> ตั๊กแตน -> กบ -> งู" สิ่งมีชีวิตใดทำหน้าที่เป็นผู้บริโภคลำดับที่ 2',
               choices: [
@@ -1760,6 +2031,15 @@ function doPost(e) {
               ],
               answerIndex: 2,
               explanation: 'หญ้าเป็นผู้ผลิต, ตั๊กแตนเป็นผู้บริโภคลำดับที่ 1 (กินพืช), ส่วนกบกินตั๊กแตนจึงเป็นผู้บริโภคลำดับที่ 2'
+            },
+            {
+              questionType: 'text',
+              standard: 'สาระที่ 2 วิทยาศาสตร์กายภาพ (อัตนัยพิมพ์คำตอบ)',
+              stem: 'เมื่อออกแรงคงที่ขนาด 25 นิวตัน ลากวัตถุไปตามแนวแรงได้ระยะทาง 8 เมตร งานที่เกิดจากแรงนี้มีค่ากี่จูล (พิมพ์เฉพาะตัวเลขคำตอบ)',
+              choices: ['', '', '', ''],
+              answerIndex: 0,
+              correctText: '200|๒๐๐|200 จูล',
+              explanation: 'จากสูตร งาน (W) = แรง (F) × ระยะทางตามแนวแรง (s) = 25 × 8 = 200 จูล'
             }
           ]
         },
@@ -1769,6 +2049,7 @@ function doPost(e) {
           durationMinutes: 15,
           questions: [
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 ภาษาเพื่อการสื่อสาร (Situational Dialogues)',
               stem: 'Situation: At the school library.\nStudent: "Excuse me, may I borrow this dictionary for the weekend?"\nLibrarian: "______________________ You just need to show your student ID card."',
               choices: [
@@ -1781,6 +2062,7 @@ function doPost(e) {
               explanation: '"Certainly, go ahead." เป็นการตอบรับอนุญาตอย่างสุภาพ สอดคล้องกับประโยคถัดไปที่แจ้งให้แสดงบัตรนักเรียน'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 โครงสร้างไวยากรณ์ (Grammar & Structure)',
               stem: 'Choose the grammatically correct word to complete the sentence:\n"While Suda __________ dinner last night, the electricity suddenly went out."',
               choices: [
@@ -1793,6 +2075,7 @@ function doPost(e) {
               explanation: 'เหตุการณ์ที่กำลังดำเนินอยู่ในอดีต (Past Continuous: was cooking) แล้วมีอีกเหตุการณ์เข้ามาแทรก (Past Simple: went out)'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 การอ่านจับใจความ (Reading Comprehension)',
               stem: 'Read the notice:\n"SCIENCE MUSEUM: Open Tuesday - Sunday (9:00 AM - 4:30 PM). Closed on Mondays and Public Holidays. Free admission for students in uniform."\nWhich statement is TRUE according to the notice?',
               choices: [
@@ -1805,6 +2088,7 @@ function doPost(e) {
               explanation: '"Free admission for students in uniform" ตรงกับข้อที่ระบุว่านักเรียนในเครื่องแบบไม่ต้องเสียค่าเข้าชม'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 1 คำศัพท์ตามบริบท (Vocabulary in Context)',
               stem: 'To reduce plastic waste, shoppers are encouraged to bring their own __________ cloth bags to the supermarket.',
               choices: [
@@ -1817,6 +2101,7 @@ function doPost(e) {
               explanation: 'reusable หมายถึง ที่สามารถนำกลับมาใช้ซ้ำได้ เหมาะสมกับบริบทการลดขยะพลาสติกด้วยถุงผ้า'
             },
             {
+              questionType: 'choice',
               standard: 'สาระที่ 2 ภาษาและวัฒนธรรม (Error Identification)',
               stem: 'Which sentence is punctuated and structured CORRECTLY?',
               choices: [
@@ -1827,6 +2112,15 @@ function doPost(e) {
               ],
               answerIndex: 0,
               explanation: 'ในภาษาอังกฤษเมื่อใช้ Although แล้วต้องไม่ใช้ but ซ้ำอีกในประโยคเดียวกัน ดังนั้นข้อ 1 จึงถูกต้องตามหลักไวยากรณ์'
+            },
+            {
+              questionType: 'text',
+              standard: 'สาระที่ 1 โครงสร้างไวยากรณ์ (Short Answer)',
+              stem: 'Type the Past Simple form (V.2) of the verb "go" to complete the sentence:\n"Yesterday, my family __________ to Chiang Mai by train."',
+              choices: ['', '', '', ''],
+              answerIndex: 0,
+              correctText: 'went',
+              explanation: 'ประโยคมีคำบอกเวลาในอดีต (Yesterday) กริยาช่องที่ 2 (Past Simple) ของ go คือ went'
             }
           ]
         }
@@ -1838,6 +2132,11 @@ function doPost(e) {
         selectedSubjectCode: SAMPLE_SUBJECTS[0].code,
         scriptUrl: '',
         isLiveSheet: false,
+        isAdminUnlocked: false,
+        adminPassword: DEFAULT_ADMIN_PASS,
+        hasCustomAdminPass: false,
+        shuffleQuestions: true,
+        subjectDurations: {},
         candidate: {
           studentId: '',
           studentName: '',
@@ -1845,6 +2144,7 @@ function doPost(e) {
           gradeLevel: 'ม.3'
         },
         exam: {
+          activeQuestions: [],
           currentIndex: 0,
           answers: [],
           flagged: [],
@@ -1854,6 +2154,50 @@ function doPost(e) {
         responseHistory: [],
         lastPayload: null
       };
+
+      // Persist & Load Admin Settings (Best-effort localStorage wrapped in try/catch)
+      function loadPersistedConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const cfg = JSON.parse(raw);
+          if (typeof cfg.scriptUrl === 'string') state.scriptUrl = cfg.scriptUrl.trim();
+          if (typeof cfg.adminPassword === 'string' && cfg.adminPassword.length >= 4) {
+            state.adminPassword = cfg.adminPassword;
+          }
+          if (typeof cfg.hasCustomAdminPass === 'boolean') state.hasCustomAdminPass = cfg.hasCustomAdminPass;
+          if (typeof cfg.shuffleQuestions === 'boolean') state.shuffleQuestions = cfg.shuffleQuestions;
+          if (cfg.subjectDurations && typeof cfg.subjectDurations === 'object') {
+            state.subjectDurations = cfg.subjectDurations;
+          }
+        } catch (e) {
+          // Ignore storage access errors in restricted iframes
+        }
+      }
+
+      function savePersistedConfig() {
+        try {
+          const cfg = {
+            scriptUrl: state.scriptUrl,
+            adminPassword: state.adminPassword,
+            hasCustomAdminPass: state.hasCustomAdminPass,
+            shuffleQuestions: state.shuffleQuestions,
+            subjectDurations: state.subjectDurations
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          // Best-effort only
+        }
+      }
+
+      function applySavedDurationsToSubjects() {
+        state.subjects.forEach(subj => {
+          const saved = Number(state.subjectDurations[subj.code]);
+          if (saved >= 1 && saved <= 300) {
+            subj.durationMinutes = Math.round(saved);
+          }
+        });
+      }
 
       // DOM Elements
       const tabExamBtn = document.getElementById('tabExamBtn');
@@ -1875,6 +2219,8 @@ function doPost(e) {
       const schoolNameInput = document.getElementById('schoolNameInput');
       const gradeLevelSelect = document.getElementById('gradeLevelSelect');
       const subjectGrid = document.getElementById('subjectGrid');
+      const loginDurationDisplay = document.getElementById('loginDurationDisplay');
+      const loginShuffleBadge = document.getElementById('loginShuffleBadge');
       const fillDemoStudentBtn = document.getElementById('fillDemoStudentBtn');
 
       const activeCandidateName = document.getElementById('activeCandidateName');
@@ -1885,11 +2231,14 @@ function doPost(e) {
       const timerDisplay = document.getElementById('timerDisplay');
 
       const qNumberBadge = document.getElementById('qNumberBadge');
+      const qTypeBadge = document.getElementById('qTypeBadge');
       const qStandardText = document.getElementById('qStandardText');
       const qStemText = document.getElementById('qStemText');
       const qImageContainer = document.getElementById('qImageContainer');
       const qImageElement = document.getElementById('qImageElement');
       const choicesContainer = document.getElementById('choicesContainer');
+      const textAnswerBox = document.getElementById('textAnswerBox');
+      const textAnswerInput = document.getElementById('textAnswerInput');
       const prevQuestionBtn = document.getElementById('prevQuestionBtn');
       const nextQuestionBtn = document.getElementById('nextQuestionBtn');
       const toggleFlagBtn = document.getElementById('toggleFlagBtn');
@@ -1915,6 +2264,22 @@ function doPost(e) {
       const retakeExamBtn = document.getElementById('retakeExamBtn');
       const reviewListContainer = document.getElementById('reviewListContainer');
 
+      // Admin Panel Elements
+      const adminLockPanel = document.getElementById('adminLockPanel');
+      const adminUnlockedContent = document.getElementById('adminUnlockedContent');
+      const adminLoginForm = document.getElementById('adminLoginForm');
+      const adminPassInput = document.getElementById('adminPassInput');
+      const adminPassError = document.getElementById('adminPassError');
+      const adminDefaultPassHint = document.getElementById('adminDefaultPassHint');
+      const lockAdminBtn = document.getElementById('lockAdminBtn');
+      const adminShuffleToggle = document.getElementById('adminShuffleToggle');
+      const adminDurationGrid = document.getElementById('adminDurationGrid');
+      const saveExamSettingsBtn = document.getElementById('saveExamSettingsBtn');
+      const examSettingsSavedMsg = document.getElementById('examSettingsSavedMsg');
+      const newAdminPassInput = document.getElementById('newAdminPassInput');
+      const saveAdminPassBtn = document.getElementById('saveAdminPassBtn');
+      const adminPassSavedMsg = document.getElementById('adminPassSavedMsg');
+
       const scriptUrlInput = document.getElementById('scriptUrlInput');
       const saveUrlAndFetchBtn = document.getElementById('saveUrlAndFetchBtn');
       const resetToSampleBtn = document.getElementById('resetToSampleBtn');
@@ -1938,6 +2303,7 @@ function doPost(e) {
         } else {
           sheetConfigView.classList.add('active');
           tabConfigBtn.classList.add('active');
+          renderAdminPanelState();
         }
       }
 
@@ -1945,11 +2311,114 @@ function doPost(e) {
       tabImageBtn.addEventListener('click', () => switchMainView('questionImageView'));
       tabConfigBtn.addEventListener('click', () => switchMainView('sheetConfigView'));
 
+      // Admin Lock / Unlock UI
+      function renderAdminPanelState() {
+        adminDefaultPassHint.style.display = state.hasCustomAdminPass ? 'none' : 'block';
+        if (state.isAdminUnlocked) {
+          adminLockPanel.style.display = 'none';
+          adminUnlockedContent.style.display = 'block';
+          scriptUrlInput.value = state.scriptUrl || '';
+          adminShuffleToggle.checked = state.shuffleQuestions;
+          renderAdminDurationInputs();
+        } else {
+          adminLockPanel.style.display = 'block';
+          adminUnlockedContent.style.display = 'none';
+          adminPassInput.value = '';
+          adminPassError.style.display = 'none';
+        }
+      }
+
+      function renderAdminDurationInputs() {
+        adminDurationGrid.innerHTML = '';
+        state.subjects.forEach(subj => {
+          const wrap = document.createElement('div');
+          wrap.className = 'duration-config-item';
+          wrap.innerHTML = `
+            <label class="form-label" style="margin: 0; font-size: 13px;" for="dur_${escapeHtml(subj.code)}">
+              ${escapeHtml(subj.name)} <span style="color: var(--muted); font-weight: 500;">(${subj.questions.length} ข้อ)</span>
+            </label>
+            <input type="number" class="form-control admin-subj-dur-input" id="dur_${escapeHtml(subj.code)}" data-code="${escapeHtml(subj.code)}" min="1" max="300" step="1" value="${Number(subj.durationMinutes) || 20}">
+          `;
+          adminDurationGrid.appendChild(wrap);
+        });
+      }
+
+      adminLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (adminPassInput.value === state.adminPassword) {
+          state.isAdminUnlocked = true;
+          adminPassError.style.display = 'none';
+          renderAdminPanelState();
+        } else {
+          adminPassError.style.display = 'block';
+          adminPassInput.focus();
+        }
+      });
+
+      lockAdminBtn.addEventListener('click', () => {
+        state.isAdminUnlocked = false;
+        renderAdminPanelState();
+      });
+
+      saveExamSettingsBtn.addEventListener('click', () => {
+        state.shuffleQuestions = adminShuffleToggle.checked;
+
+        document.querySelectorAll('.admin-subj-dur-input').forEach(inp => {
+          const code = inp.getAttribute('data-code');
+          const mins = Math.max(1, Math.min(300, Math.round(Number(inp.value) || 20)));
+          inp.value = String(mins);
+          state.subjectDurations[code] = mins;
+          const found = state.subjects.find(s => s.code === code);
+          if (found) found.durationMinutes = mins;
+        });
+
+        savePersistedConfig();
+        renderSubjectSelector();
+        syncLoginExamOptionsUI();
+
+        examSettingsSavedMsg.style.display = 'inline';
+        setTimeout(() => {
+          examSettingsSavedMsg.style.display = 'none';
+        }, 2500);
+      });
+
+      saveAdminPassBtn.addEventListener('click', () => {
+        const nextPass = newAdminPassInput.value.trim();
+        if (nextPass.length < 4) {
+          adminPassSavedMsg.style.display = 'inline';
+          adminPassSavedMsg.style.color = 'var(--danger)';
+          adminPassSavedMsg.textContent = 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร';
+          return;
+        }
+        state.adminPassword = nextPass;
+        state.hasCustomAdminPass = true;
+        savePersistedConfig();
+        newAdminPassInput.value = '';
+        adminDefaultPassHint.style.display = 'none';
+        adminPassSavedMsg.style.display = 'inline';
+        adminPassSavedMsg.style.color = 'var(--success)';
+        adminPassSavedMsg.textContent = 'อัปเดตรหัสผ่าน Admin เรียบร้อยแล้ว ✓';
+        setTimeout(() => {
+          adminPassSavedMsg.style.display = 'none';
+        }, 2500);
+      });
+
+      function syncLoginExamOptionsUI() {
+        const subj = getCurrentSubject();
+        loginDurationDisplay.textContent = `${subj.durationMinutes || 15} นาที`;
+        loginShuffleBadge.textContent = state.shuffleQuestions
+          ? 'สุ่มสลับลำดับข้อสอบอัตโนมัติในรายวิชา'
+          : 'เรียงตามลำดับข้อมาตรฐาน';
+      }
+
       // Render Subject Options on Login Screen
       function renderSubjectSelector() {
         subjectGrid.innerHTML = '';
         state.subjects.forEach(subj => {
           const isSelected = subj.code === state.selectedSubjectCode;
+          const textCount = subj.questions.filter(q => q.questionType === 'text').length;
+          const typeNote = textCount > 0 ? ` (พิมพ์ตอบ ${textCount} ข้อ)` : '';
+
           const card = document.createElement('div');
           card.className = 'subject-option' + (isSelected ? ' selected' : '');
           card.setAttribute('role', 'radio');
@@ -1959,12 +2428,13 @@ function doPost(e) {
           card.innerHTML = `
             <span class="subject-code">${escapeHtml(subj.code)}</span>
             <span class="subject-name">${escapeHtml(subj.name)}</span>
-            <span class="subject-meta">จำนวน ${subj.questions.length} ข้อ &bull; เวลา ${subj.durationMinutes} นาที</span>
+            <span class="subject-meta">จำนวน ${subj.questions.length} ข้อ${typeNote} &bull; เวลา ${subj.durationMinutes} นาที</span>
           `;
 
           const selectThis = () => {
             state.selectedSubjectCode = subj.code;
             renderSubjectSelector();
+            syncLoginExamOptionsUI();
           };
 
           card.addEventListener('click', selectThis);
@@ -1977,10 +2447,24 @@ function doPost(e) {
 
           subjectGrid.appendChild(card);
         });
+        syncLoginExamOptionsUI();
       }
 
       function getCurrentSubject() {
         return state.subjects.find(s => s.code === state.selectedSubjectCode) || state.subjects[0];
+      }
+
+      // Fisher-Yates Shuffle
+      function shuffleQuestionsList(questions) {
+        const mapped = questions.map((q, i) => Object.assign({}, q, { origIndex: i, origQNo: i + 1 }));
+        if (!state.shuffleQuestions) return mapped;
+        for (let i = mapped.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = mapped[i];
+          mapped[i] = mapped[j];
+          mapped[j] = temp;
+        }
+        return mapped;
       }
 
       // Candidate Form Validation
@@ -2049,12 +2533,15 @@ function doPost(e) {
         };
 
         const subj = getCurrentSubject();
-        const qCount = subj.questions.length;
+        const chosenMinutes = Math.max(1, Math.min(300, Math.round(Number(subj.durationMinutes) || 15)));
+
+        state.exam.activeQuestions = shuffleQuestionsList(subj.questions);
+        const qCount = state.exam.activeQuestions.length;
 
         state.exam.currentIndex = 0;
         state.exam.answers = new Array(qCount).fill(null);
         state.exam.flagged = new Array(qCount).fill(false);
-        state.exam.remainingSeconds = (subj.durationMinutes || 15) * 60;
+        state.exam.remainingSeconds = chosenMinutes * 60;
 
         activeCandidateName.textContent = state.candidate.studentName;
         activeCandidateId.textContent = state.candidate.studentId;
@@ -2092,7 +2579,6 @@ function doPost(e) {
         }
       }
 
-      // Update timer style and text
       function updateTimerUI() {
         const sec = Math.max(0, state.exam.remainingSeconds);
         const mins = Math.floor(sec / 60);
@@ -2116,16 +2602,56 @@ function doPost(e) {
         });
       });
 
-      // Render Question & Choices
-      function renderCurrentQuestion() {
-        const subj = getCurrentSubject();
+      // Helper: Check if question is typed-answer
+      function isTextQuestion(q) {
+        return q && q.questionType === 'text';
+      }
+
+      // Helper: Grade single question
+      function isQuestionCorrect(q, userAns) {
+        if (isTextQuestion(q)) {
+          if (userAns === null || userAns === undefined || String(userAns).trim() === '') return false;
+          const norm = s => String(s).trim().replace(/\s+/g, ' ').toLowerCase();
+          const uNorm = norm(userAns);
+          const accepted = String(q.correctText || '').split('|').map(norm).filter(Boolean);
+          if (accepted.length === 0) return false;
+          const isPlainNum = s => /^-?\d+(\.\d+)?$/.test(s);
+          return accepted.some(acc => {
+            if (acc === uNorm) return true;
+            if (isPlainNum(acc) && isPlainNum(uNorm) && Number(acc) === Number(uNorm)) return true;
+            return false;
+          });
+        }
+        return userAns === q.answerIndex;
+      }
+
+      // Live text answer input listener (preserves Thai IME focus)
+      textAnswerInput.addEventListener('input', () => {
         const idx = state.exam.currentIndex;
-        const total = subj.questions.length;
-        const q = subj.questions[idx];
+        const val = textAnswerInput.value;
+        state.exam.answers[idx] = val.trim() === '' ? null : val;
+        renderPalette();
+      });
+
+      // Render Question & Choices OR Typed Answer Box
+      function renderCurrentQuestion() {
+        const activeList = state.exam.activeQuestions;
+        const idx = state.exam.currentIndex;
+        const total = activeList.length;
+        const q = activeList[idx];
+        if (!q) return;
 
         qNumberBadge.textContent = `ข้อที่ ${idx + 1} / ${total}`;
         qStandardText.textContent = q.standard || 'มาตรฐานการเรียนรู้ O-NET';
         qStemText.textContent = q.stem;
+
+        if (isTextQuestion(q)) {
+          qTypeBadge.textContent = 'อัตนัยพิมพ์คำตอบ';
+          qTypeBadge.classList.add('text-type');
+        } else {
+          qTypeBadge.textContent = 'ปรนัยเลือกตอบ';
+          qTypeBadge.classList.remove('text-type');
+        }
 
         if (q.imageUrl && String(q.imageUrl).trim() !== '') {
           qImageElement.src = q.imageUrl;
@@ -2135,38 +2661,47 @@ function doPost(e) {
           qImageContainer.style.display = 'none';
         }
 
-        choicesContainer.innerHTML = '';
-        const labels = ['1', '2', '3', '4'];
+        if (isTextQuestion(q)) {
+          choicesContainer.style.display = 'none';
+          choicesContainer.innerHTML = '';
+          textAnswerBox.style.display = 'block';
+          textAnswerInput.value = state.exam.answers[idx] !== null ? String(state.exam.answers[idx]) : '';
+        } else {
+          textAnswerBox.style.display = 'none';
+          choicesContainer.style.display = 'flex';
+          choicesContainer.innerHTML = '';
+          const labels = ['1', '2', '3', '4'];
 
-        q.choices.forEach((choiceText, cIdx) => {
-          const isSelected = state.exam.answers[idx] === cIdx;
-          const item = document.createElement('div');
-          item.className = 'choice-item' + (isSelected ? ' selected' : '');
-          item.setAttribute('role', 'radio');
-          item.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-          item.tabIndex = 0;
+          q.choices.forEach((choiceText, cIdx) => {
+            const isSelected = state.exam.answers[idx] === cIdx;
+            const item = document.createElement('div');
+            item.className = 'choice-item' + (isSelected ? ' selected' : '');
+            item.setAttribute('role', 'radio');
+            item.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            item.tabIndex = 0;
 
-          item.innerHTML = `
-            <span class="choice-bullet">${labels[cIdx] || (cIdx + 1)}</span>
-            <span style="flex: 1;">${escapeHtml(choiceText)}</span>
-          `;
+            item.innerHTML = `
+              <span class="choice-bullet">${labels[cIdx] || (cIdx + 1)}</span>
+              <span style="flex: 1;">${escapeHtml(choiceText)}</span>
+            `;
 
-          const chooseOption = () => {
-            state.exam.answers[idx] = cIdx;
-            renderCurrentQuestion();
-            renderPalette();
-          };
+            const chooseOption = () => {
+              state.exam.answers[idx] = cIdx;
+              renderCurrentQuestion();
+              renderPalette();
+            };
 
-          item.addEventListener('click', chooseOption);
-          item.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              chooseOption();
-            }
+            item.addEventListener('click', chooseOption);
+            item.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                chooseOption();
+              }
+            });
+
+            choicesContainer.appendChild(item);
           });
-
-          choicesContainer.appendChild(item);
-        });
+        }
 
         prevQuestionBtn.disabled = (idx === 0);
         nextQuestionBtn.disabled = (idx === total - 1);
@@ -2180,15 +2715,15 @@ function doPost(e) {
 
       // Render O-NET Answer Matrix
       function renderPalette() {
-        const subj = getCurrentSubject();
-        const total = subj.questions.length;
+        const total = state.exam.activeQuestions.length;
         paletteGrid.innerHTML = '';
 
         let answeredCount = 0;
         let flaggedCount = 0;
 
         for (let i = 0; i < total; i++) {
-          const isAnswered = state.exam.answers[i] !== null;
+          const ans = state.exam.answers[i];
+          const isAnswered = ans !== null && String(ans).trim() !== '';
           const isFlagged = state.exam.flagged[i];
           const isCurrent = state.exam.currentIndex === i;
 
@@ -2226,8 +2761,7 @@ function doPost(e) {
       });
 
       nextQuestionBtn.addEventListener('click', () => {
-        const subj = getCurrentSubject();
-        if (state.exam.currentIndex < subj.questions.length - 1) {
+        if (state.exam.currentIndex < state.exam.activeQuestions.length - 1) {
           state.exam.currentIndex++;
           renderCurrentQuestion();
           renderPalette();
@@ -2244,8 +2778,7 @@ function doPost(e) {
       // Submit Confirmation Modal
       openSubmitModalBtn.addEventListener('click', () => {
         const subj = getCurrentSubject();
-        const total = subj.questions.length;
-        const unanswered = state.exam.answers.filter(a => a === null).length;
+        const unanswered = state.exam.answers.filter(a => a === null || String(a).trim() === '').length;
         const flagged = state.exam.flagged.filter(Boolean).length;
 
         modalSummaryText.textContent = `ผู้เข้าสอบ: ${state.candidate.studentName} | รายวิชา: ${subj.name}`;
@@ -2253,7 +2786,7 @@ function doPost(e) {
         if (unanswered > 0 || flagged > 0) {
           modalWarningBox.style.display = 'block';
           const parts = [];
-          if (unanswered > 0) parts.push(`ยังไม่ได้เลือกคำตอบจำนวน ${unanswered} ข้อ`);
+          if (unanswered > 0) parts.push(`ยังไม่ได้ตอบจำนวน ${unanswered} ข้อ`);
           if (flagged > 0) parts.push(`มีข้อที่ติดธงทบทวนไว้ ${flagged} ข้อ`);
           modalWarningBox.textContent = `คำเตือนก่อนส่ง: คุณ${parts.join(' และ ')} ยืนยันที่จะส่งกระดาษคำตอบทันทีหรือไม่?`;
         } else {
@@ -2272,20 +2805,30 @@ function doPost(e) {
         finalizeAndSubmitExam();
       });
 
-      // Grade Exam and Post to Google Sheet
+      // Grade Exam and Post to Google Sheet (maps shuffled answers back to original question order)
       async function finalizeAndSubmitExam() {
         stopExamTimer();
         const subj = getCurrentSubject();
-        const total = subj.questions.length;
+        const activeList = state.exam.activeQuestions;
+        const total = activeList.length;
         let correctCount = 0;
 
-        subj.questions.forEach((q, idx) => {
-          if (state.exam.answers[idx] === q.answerIndex) {
+        const answersByOriginalOrder = new Array(total).fill('-');
+
+        activeList.forEach((q, idx) => {
+          const userAns = state.exam.answers[idx];
+          if (isQuestionCorrect(q, userAns)) {
             correctCount++;
+          }
+          const origIdx = typeof q.origIndex === 'number' ? q.origIndex : idx;
+          if (isTextQuestion(q)) {
+            answersByOriginalOrder[origIdx] = (userAns !== null && String(userAns).trim() !== '') ? String(userAns).trim() : '-';
+          } else {
+            answersByOriginalOrder[origIdx] = (userAns === null ? '-' : userAns + 1);
           }
         });
 
-        const scorePercent = Math.round((correctCount / total) * 100);
+        const scorePercent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
         const nowStr = new Date().toLocaleString('th-TH');
 
         const payload = {
@@ -2299,7 +2842,7 @@ function doPost(e) {
           scorePercent: scorePercent,
           rawCorrect: correctCount,
           totalQuestions: total,
-          answers: state.exam.answers.map(a => (a === null ? '-' : a + 1)),
+          answers: answersByOriginalOrder,
           syncStatus: 'กำลังบันทึก...'
         };
 
@@ -2311,11 +2854,11 @@ function doPost(e) {
         stepResult.style.display = 'block';
 
         resultCandidateHeader.textContent = `${payload.studentName} (รหัสประจำตัว: ${payload.studentId})`;
-        resultSubjectSubheader.textContent = `${payload.schoolName} &bull; ระดับชั้น ${payload.gradeLevel} &bull; ${payload.subjectName}`;
+        resultSubjectSubheader.textContent = `${payload.schoolName} • ระดับชั้น ${payload.gradeLevel} • ${payload.subjectName}`;
         resultScoreBig.textContent = `${scorePercent} / 100`;
         resultRawCount.textContent = `ตอบถูก ${correctCount} จาก ${total} ข้อ`;
 
-        renderAnswerKeyReview(subj);
+        renderAnswerKeyReview(activeList);
         await syncResultToGoogleSheet(payload);
         renderResponsesLogTable();
       }
@@ -2325,7 +2868,7 @@ function doPost(e) {
 
         if (!state.scriptUrl) {
           payload.syncStatus = 'บันทึกในตารางจำลอง (Sample Mode)';
-          resultSheetSyncStatus.textContent = 'บันทึกลงตารางจำลองสำเร็จ (สามารถผูก Google Apps Script URL เพื่อส่งเข้า Google Sheet จริงได้)';
+          resultSheetSyncStatus.textContent = 'บันทึกลงตารางจำลองสำเร็จ (ผู้ดูแลระบบสามารถผูก Google Apps Script URL เพื่อส่งเข้า Google Sheet จริงได้)';
           resultSheetSyncStatus.style.color = 'var(--muted)';
           return;
         }
@@ -2358,20 +2901,30 @@ function doPost(e) {
         }
       });
 
-      function renderAnswerKeyReview(subj) {
+      function renderAnswerKeyReview(activeList) {
         reviewListContainer.innerHTML = '';
-        subj.questions.forEach((q, idx) => {
-          const userChoice = state.exam.answers[idx];
-          const isCorrect = userChoice === q.answerIndex;
-          const userChoiceLabel = userChoice !== null ? `ตัวเลือกที่ ${userChoice + 1}: ${q.choices[userChoice]}` : 'ไม่ได้เลือกคำตอบ';
-          const correctChoiceLabel = `ตัวเลือกที่ ${q.answerIndex + 1}: ${q.choices[q.answerIndex]}`;
+        activeList.forEach((q, idx) => {
+          const userAns = state.exam.answers[idx];
+          const isCorrect = isQuestionCorrect(q, userAns);
 
+          let userChoiceLabel = '';
+          let correctChoiceLabel = '';
+
+          if (isTextQuestion(q)) {
+            userChoiceLabel = (userAns !== null && String(userAns).trim() !== '') ? String(userAns).trim() : 'ไม่ได้พิมพ์คำตอบ';
+            correctChoiceLabel = String(q.correctText || '-').split('|').join(' หรือ ');
+          } else {
+            userChoiceLabel = userAns !== null ? `ตัวเลือกที่ ${userAns + 1}: ${q.choices[userAns]}` : 'ไม่ได้เลือกคำตอบ';
+            correctChoiceLabel = `ตัวเลือกที่ ${q.answerIndex + 1}: ${q.choices[q.answerIndex]}`;
+          }
+
+          const origNote = (state.shuffleQuestions && q.origQNo) ? ` (ข้อต้นฉบับที่ ${q.origQNo})` : '';
           const hasImg = Boolean(q.imageUrl && String(q.imageUrl).trim() !== '');
           const card = document.createElement('div');
           card.className = 'review-item ' + (isCorrect ? 'correct' : 'incorrect');
           card.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
-              <strong>ข้อที่ ${idx + 1}: ${escapeHtml(q.standard || '')}</strong>
+              <strong>ข้อที่ ${idx + 1}${escapeHtml(origNote)}: ${escapeHtml(q.standard || '')}</strong>
               <span class="tag ${isCorrect ? 'tag-correct' : 'tag-wrong'}">
                 ${isCorrect ? 'ตอบถูก (+1 ข้อ)' : 'ตอบผิด (0 ข้อ)'}
               </span>
@@ -2379,7 +2932,7 @@ function doPost(e) {
             <div style="margin-bottom: 10px; white-space: pre-line;">${escapeHtml(q.stem)}</div>
             <div class="review-img-slot"></div>
             <div style="font-size: 14px; margin-bottom: 4px;">
-              <strong>คำตอบของคุณ:</strong> <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">${escapeHtml(userChoiceLabel)}</span>
+              <strong>${isTextQuestion(q) ? 'คำตอบที่คุณพิมพ์:' : 'คำตอบของคุณ:'}</strong> <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">${escapeHtml(userChoiceLabel)}</span>
             </div>
             <div style="font-size: 14px; margin-bottom: 8px;">
               <strong>เฉลยที่ถูกต้อง:</strong> <span style="color: var(--success); font-weight: 600;">${escapeHtml(correctChoiceLabel)}</span>
@@ -2433,16 +2986,14 @@ function doPost(e) {
         });
       }
 
-      // Google Sheet URL Fetch & Reset
-      saveUrlAndFetchBtn.addEventListener('click', async () => {
-        const url = scriptUrlInput.value.trim();
-        if (!url) {
-          sheetConnectionFeedback.innerHTML = `<span style="color: var(--danger); font-weight: 600;">กรุณาวาง URL ของ Google Apps Script Web App ก่อนกดบันทึก</span>`;
-          return;
+      // Reusable Google Sheet Fetch (also runs automatically on page load when Admin saved a URL)
+      async function fetchQuestionsFromSheet(url, isAutoInit) {
+        if (!url) return;
+        if (!isAutoInit) {
+          sheetConnectionFeedback.innerHTML = `กำลังเชื่อมต่อและดึงโจทย์จาก Google Sheet...`;
+        } else {
+          loginSyncInfo.textContent = 'กำลังโหลดชุดข้อสอบจากฐานข้อมูล Google Sheet ที่ผู้ดูแลระบบบันทึกไว้...';
         }
-
-        state.scriptUrl = url;
-        sheetConnectionFeedback.innerHTML = `กำลังเชื่อมต่อและดึงโจทย์จาก Google Sheet...`;
 
         try {
           const res = await fetch(url);
@@ -2453,18 +3004,30 @@ function doPost(e) {
             data.questions.forEach(q => {
               const code = q.subjectCode || 'CUSTOM-01';
               if (!grouped[code]) {
+                const savedDur = Number(state.subjectDurations[code]);
                 grouped[code] = {
                   code: code,
                   name: q.subjectName || `รายวิชา ${code}`,
-                  durationMinutes: 20,
+                  durationMinutes: (savedDur >= 1 && savedDur <= 300) ? savedDur : 60,
                   questions: []
                 };
               }
+              const choices = Array.isArray(q.choices) ? q.choices.map(c => String(c || '')) : ['', '', '', ''];
+              const allChoicesBlank = choices.every(c => c.trim() === '');
+              const isText = q.questionType === 'text' || allChoicesBlank;
+              let correctText = '';
+              if (q.correctText !== undefined && q.correctText !== null && String(q.correctText).trim() !== '') {
+                correctText = String(q.correctText).trim();
+              } else if (isText && typeof q.answerIndex === 'number' && !isNaN(q.answerIndex)) {
+                correctText = String(q.answerIndex + 1);
+              }
               grouped[code].questions.push({
+                questionType: isText ? 'text' : 'choice',
                 standard: q.standard || 'มาตรฐาน O-NET',
                 stem: q.stem || '',
-                choices: Array.isArray(q.choices) ? q.choices : ['', '', '', ''],
+                choices: choices,
                 answerIndex: typeof q.answerIndex === 'number' ? q.answerIndex : 0,
+                correctText: correctText,
                 explanation: q.explanation || '',
                 imageUrl: q.imageUrl ? String(q.imageUrl) : ''
               });
@@ -2473,41 +3036,60 @@ function doPost(e) {
             state.subjects = Object.values(grouped);
             state.selectedSubjectCode = state.subjects[0].code;
             state.isLiveSheet = true;
+            applySavedDurationsToSubjects();
             renderSubjectSelector();
             refreshImageManagerUI();
+            if (state.isAdminUnlocked) renderAdminDurationInputs();
 
             dbStatusBadge.textContent = 'เชื่อมต่อ Google Sheet แล้ว (Live Data)';
             dbStatusBadge.classList.add('live');
-            loginSyncInfo.textContent = `เชื่อมต่อกับ Google Sheet สำเร็จ ดึงข้อมูลแล้ว ${state.subjects.length} รายวิชา (${data.questions.length} ข้อ)`;
-            sheetConnectionFeedback.innerHTML = `<span style="color: var(--success); font-weight: 700;">เชื่อมต่อสำเร็จ!</span> ดึงข้อสอบจากชีต <code>Questions</code> จำนวน ${data.questions.length} ข้อ และพร้อมบันทึกผลลงชีต <code>Responses</code>`;
+            loginSyncInfo.textContent = `เชื่อมต่อกับฐานข้อมูล Google Sheet สำเร็จ ดึงข้อมูลแล้ว ${state.subjects.length} รายวิชา (${data.questions.length} ข้อ)`;
+            sheetConnectionFeedback.innerHTML = `<span style="color: var(--success); font-weight: 700;">เชื่อมต่อและบันทึก URL ถาวรสำเร็จ!</span> ดึงข้อสอบจากชีต <code>Questions</code> จำนวน ${data.questions.length} ข้อ และพร้อมบันทึกผลลงชีต <code>Responses</code>`;
           } else {
             state.isLiveSheet = true;
             dbStatusBadge.textContent = 'ผูก URL บันทึกผลแล้ว (ใช้โจทย์จำลอง)';
             dbStatusBadge.classList.add('live');
             loginSyncInfo.textContent = `ผูก URL สำหรับบันทึกผลสอบลงชีต Responses แล้ว (ใช้คลังข้อสอบจำลองเนื่องจากชีต Questions ว่าง)`;
-            sheetConnectionFeedback.innerHTML = `<span style="color: var(--success); font-weight: 700;">บันทึก URL สำเร็จ!</span> ระบบจะส่งคะแนนสอบไปยังชีต <code>Responses</code> ของคุณโดยอัตโนมัติ`;
+            sheetConnectionFeedback.innerHTML = `<span style="color: var(--success); font-weight: 700;">บันทึก URL ถาวรสำเร็จ!</span> ระบบจะส่งคะแนนสอบไปยังชีต <code>Responses</code> ของคุณโดยอัตโนมัติ`;
           }
         } catch (err) {
           state.isLiveSheet = true;
           dbStatusBadge.textContent = 'ผูก URL บันทึกผลแล้ว (POST Mode)';
           dbStatusBadge.classList.add('live');
           loginSyncInfo.textContent = `ผูก URL สำหรับส่งผลสอบ (POST) ไปยัง Google Sheet แล้ว`;
-          sheetConnectionFeedback.innerHTML = `<span style="color: var(--warning); font-weight: 700;">บันทึก URL สำหรับส่งผลสอบ (POST) แล้ว:</span> ไม่สามารถอ่านชีต Questions ด้วย GET ได้โดยตรง ระบบจึงใช้คลังข้อสอบมาตรฐานและจะส่งผลสอบไปยัง URL ที่ระบุเมื่อสอบเสร็จ`;
+          sheetConnectionFeedback.innerHTML = `<span style="color: var(--warning); font-weight: 700;">บันทึก URL ถาวรสำหรับส่งผลสอบ (POST) แล้ว:</span> ไม่สามารถอ่านชีต Questions ด้วย GET ได้โดยตรง ระบบจึงใช้คลังข้อสอบมาตรฐานและจะส่งผลสอบไปยัง URL ที่ระบุเมื่อสอบเสร็จ`;
         }
+      }
+
+      // Google Sheet URL Fetch & Reset (Admin Only)
+      saveUrlAndFetchBtn.addEventListener('click', async () => {
+        if (!state.isAdminUnlocked) return;
+        const url = scriptUrlInput.value.trim();
+        if (!url) {
+          sheetConnectionFeedback.innerHTML = `<span style="color: var(--danger); font-weight: 600;">กรุณาวาง URL ของ Google Apps Script Web App ก่อนกดบันทึก</span>`;
+          return;
+        }
+        state.scriptUrl = url;
+        savePersistedConfig();
+        await fetchQuestionsFromSheet(url, false);
       });
 
       resetToSampleBtn.addEventListener('click', () => {
+        if (!state.isAdminUnlocked) return;
         state.scriptUrl = '';
         state.isLiveSheet = false;
         scriptUrlInput.value = '';
         state.subjects = JSON.parse(JSON.stringify(SAMPLE_SUBJECTS));
+        applySavedDurationsToSubjects();
         state.selectedSubjectCode = state.subjects[0].code;
+        savePersistedConfig();
         renderSubjectSelector();
         refreshImageManagerUI();
+        renderAdminDurationInputs();
 
         dbStatusBadge.textContent = 'โหมดชุดข้อสอบจำลอง (Sample Data)';
         dbStatusBadge.classList.remove('live');
-        loginSyncInfo.textContent = 'กำลังใช้คลังข้อสอบจำลองในเครื่อง (Sample Data 4 วิชา วิชาละ 5 ข้อ) และเก็บประวัติการสอบในเซสชันปัจจุบัน';
+        loginSyncInfo.textContent = 'กำลังใช้คลังข้อสอบจำลองในเครื่อง (Sample Data 4 วิชา วิชาละ 6 ข้อ ทั้งแบบเลือกตอบและพิมพ์ตอบ)';
         sheetConnectionFeedback.innerHTML = `สถานะ: <strong>ใช้ข้อมูลจำลองในเครื่อง (Sample Data)</strong> &bull; มีข้อสอบพร้อมใช้งาน 4 รายวิชา`;
       });
 
@@ -2526,7 +3108,7 @@ function doPost(e) {
       });
 
       // ==========================================
-      // Question Accompanying Image Upload Manager
+      // Question Accompanying Image & Type Manager
       // ==========================================
       const modeAttachExistingBtn = document.getElementById('modeAttachExistingBtn');
       const modeCreateNewQBtn = document.getElementById('modeCreateNewQBtn');
@@ -2536,6 +3118,10 @@ function doPost(e) {
       const imgQuestionSelect = document.getElementById('imgQuestionSelect');
       const imgSelectedStemPreview = document.getElementById('imgSelectedStemPreview');
 
+      const newQTypeSelect = document.getElementById('newQTypeSelect');
+      const newQChoicesBlock = document.getElementById('newQChoicesBlock');
+      const newQTextAnswerBlock = document.getElementById('newQTextAnswerBlock');
+      const newQCorrectText = document.getElementById('newQCorrectText');
       const newQStandard = document.getElementById('newQStandard');
       const newQStem = document.getElementById('newQStem');
       const newQChoice1 = document.getElementById('newQChoice1');
@@ -2560,12 +3146,23 @@ function doPost(e) {
       const qBankImageList = document.getElementById('qBankImageList');
 
       const imgManagerState = {
-        mode: 'attach', // 'attach' | 'create'
+        mode: 'attach',
         subjectCode: SAMPLE_SUBJECTS[0].code,
         questionIndex: 0,
         draftImageUrl: '',
         draftMetaLabel: ''
       };
+
+      newQTypeSelect.addEventListener('change', () => {
+        if (newQTypeSelect.value === 'text') {
+          newQChoicesBlock.style.display = 'none';
+          newQTextAnswerBlock.style.display = 'block';
+        } else {
+          newQChoicesBlock.style.display = 'block';
+          newQTextAnswerBlock.style.display = 'none';
+        }
+        newQFormError.style.display = 'none';
+      });
 
       function getImgSelectedSubject() {
         return state.subjects.find(s => s.code === imgManagerState.subjectCode) || state.subjects[0];
@@ -2588,7 +3185,7 @@ function doPost(e) {
           modeAttachExistingBtn.classList.remove('active');
           attachExistingFields.style.display = 'none';
           createNewQuestionFields.style.display = 'block';
-          saveQuestionImageBtn.textContent = 'เพิ่มข้อสอบใหม่พร้อมรูปภาพ';
+          saveQuestionImageBtn.textContent = 'เพิ่มข้อสอบใหม่เข้าคลังข้อสอบ';
           imgManagerState.draftImageUrl = '';
           imgManagerState.draftMetaLabel = '';
           questionImageFileInput.value = '';
@@ -2632,9 +3229,10 @@ function doPost(e) {
         subj.questions.forEach((q, idx) => {
           const opt = document.createElement('option');
           opt.value = String(idx);
-          const shortStem = q.stem.replace(/\s+/g, ' ').slice(0, 52);
+          const shortStem = q.stem.replace(/\s+/g, ' ').slice(0, 48);
+          const typeTag = isTextQuestion(q) ? '[พิมพ์ตอบ] ' : '';
           const imgMark = (q.imageUrl && String(q.imageUrl).trim() !== '') ? ' [มีรูปภาพ]' : '';
-          opt.textContent = `ข้อที่ ${idx + 1}: ${shortStem}${q.stem.length > 52 ? '...' : ''}${imgMark}`;
+          opt.textContent = `ข้อที่ ${idx + 1}: ${typeTag}${shortStem}${q.stem.length > 48 ? '...' : ''}${imgMark}`;
           if (idx === imgManagerState.questionIndex) opt.selected = true;
           imgQuestionSelect.appendChild(opt);
         });
@@ -2645,7 +3243,8 @@ function doPost(e) {
         const q = subj.questions[imgManagerState.questionIndex];
         if (!q) return;
 
-        imgSelectedStemPreview.textContent = `โจทย์ข้อที่ ${imgManagerState.questionIndex + 1}: ${q.stem}`;
+        const typeLabel = isTextQuestion(q) ? '[อัตนัยพิมพ์คำตอบ] ' : '[ปรนัยเลือกตอบ] ';
+        imgSelectedStemPreview.textContent = `โจทย์ข้อที่ ${imgManagerState.questionIndex + 1} ${typeLabel}: ${q.stem}`;
         imgManagerState.draftImageUrl = q.imageUrl || '';
         imgManagerState.draftMetaLabel = q.imageUrl ? 'รูปภาพประกอบของข้อสอบข้อนี้' : '';
         questionImageFileInput.value = '';
@@ -2704,16 +3303,19 @@ function doPost(e) {
           const infoDiv = document.createElement('div');
           infoDiv.style.minWidth = '0';
           infoDiv.style.flex = '1';
-          const shortStem = q.stem.replace(/\s+/g, ' ').slice(0, 68);
+          const shortStem = q.stem.replace(/\s+/g, ' ').slice(0, 65);
+          const typeBadgeHtml = isTextQuestion(q)
+            ? `<span class="q-type-pill text-type" style="font-size: 11px; padding: 1px 7px; margin-left: 6px;">พิมพ์ตอบ</span>`
+            : '';
           infoDiv.innerHTML = `
             <div style="font-weight: 700; font-size: 14px; color: var(--ink);">
-              ข้อที่ ${idx + 1}
+              ข้อที่ ${idx + 1}${typeBadgeHtml}
               <span style="font-weight: 600; font-size: 12px; margin-left: 6px; color: ${hasImg ? 'var(--success)' : 'var(--muted)'};">
                 ${hasImg ? '• แนบรูปภาพแล้ว' : '• ยังไม่มีรูปภาพ'}
               </span>
             </div>
             <div style="font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              ${escapeHtml(shortStem)}${q.stem.length > 68 ? '...' : ''}
+              ${escapeHtml(shortStem)}${q.stem.length > 65 ? '...' : ''}
             </div>
           `;
           leftWrap.appendChild(infoDiv);
@@ -2758,7 +3360,6 @@ function doPost(e) {
         renderQuestionBankImageList();
       });
 
-      // Compress uploaded image via Canvas so it renders fast & fits Google Sheets cell limits
       function compressImageFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -2907,6 +3508,9 @@ function doPost(e) {
           renderQuestionBankImageList();
 
           if (stepTesting.style.display !== 'none' && state.selectedSubjectCode === subj.code) {
+            state.exam.activeQuestions.forEach(aq => {
+              if (aq.origIndex === qIdx) aq.imageUrl = q.imageUrl;
+            });
             renderCurrentQuestion();
           }
 
@@ -2921,10 +3525,12 @@ function doPost(e) {
               subjectCode: subj.code,
               subjectName: subj.name,
               qNo: qIdx + 1,
+              questionType: q.questionType || 'choice',
               standard: q.standard || '',
               stem: q.stem || '',
               choices: q.choices,
               answerIndex: q.answerIndex,
+              correctText: q.correctText || '',
               explanation: q.explanation || '',
               imageUrl: q.imageUrl || ''
             });
@@ -2935,25 +3541,48 @@ function doPost(e) {
           imageSaveFeedback.textContent = msg;
           imageSaveFeedback.style.display = 'block';
         } else {
+          const qType = newQTypeSelect.value;
           const stemVal = newQStem.value.trim();
-          const c1 = newQChoice1.value.trim();
-          const c2 = newQChoice2.value.trim();
-          const c3 = newQChoice3.value.trim();
-          const c4 = newQChoice4.value.trim();
 
-          if (!stemVal || !c1 || !c2 || !c3 || !c4) {
-            newQFormError.style.display = 'block';
-            return;
+          let newQuestion = null;
+          if (qType === 'text') {
+            const correctTxt = newQCorrectText.value.trim();
+            if (!stemVal || !correctTxt) {
+              newQFormError.textContent = 'กรุณากรอกโจทย์ข้อสอบและเฉลยคำตอบที่ถูกต้องให้ครบถ้วน';
+              newQFormError.style.display = 'block';
+              return;
+            }
+            newQuestion = {
+              questionType: 'text',
+              standard: newQStandard.value.trim() || 'มาตรฐานการเรียนรู้ O-NET (พิมพ์คำตอบ)',
+              stem: stemVal,
+              choices: ['', '', '', ''],
+              answerIndex: 0,
+              correctText: correctTxt,
+              explanation: newQExplanation.value.trim() || '-',
+              imageUrl: imgManagerState.draftImageUrl || ''
+            };
+          } else {
+            const c1 = newQChoice1.value.trim();
+            const c2 = newQChoice2.value.trim();
+            const c3 = newQChoice3.value.trim();
+            const c4 = newQChoice4.value.trim();
+            if (!stemVal || !c1 || !c2 || !c3 || !c4) {
+              newQFormError.textContent = 'กรุณากรอกโจทย์ข้อสอบและตัวเลือกทั้ง 4 ข้อให้ครบถ้วน';
+              newQFormError.style.display = 'block';
+              return;
+            }
+            newQuestion = {
+              questionType: 'choice',
+              standard: newQStandard.value.trim() || 'มาตรฐานการเรียนรู้ O-NET',
+              stem: stemVal,
+              choices: [c1, c2, c3, c4],
+              answerIndex: Number(newQAnswer.value) || 0,
+              correctText: '',
+              explanation: newQExplanation.value.trim() || '-',
+              imageUrl: imgManagerState.draftImageUrl || ''
+            };
           }
-
-          const newQuestion = {
-            standard: newQStandard.value.trim() || 'มาตรฐานการเรียนรู้ O-NET',
-            stem: stemVal,
-            choices: [c1, c2, c3, c4],
-            answerIndex: Number(newQAnswer.value) || 0,
-            explanation: newQExplanation.value.trim() || '-',
-            imageUrl: imgManagerState.draftImageUrl || ''
-          };
 
           subj.questions.push(newQuestion);
           const newQNo = subj.questions.length;
@@ -2962,8 +3591,10 @@ function doPost(e) {
           renderSubjectSelector();
           populateQuestionSelectDropdown();
           renderQuestionBankImageList();
+          if (state.isAdminUnlocked) renderAdminDurationInputs();
 
-          let msg = `เพิ่มข้อสอบข้อที่ ${newQNo} ในวิชา "${subj.name}" พร้อมรูปภาพประกอบเรียบร้อยแล้ว`;
+          const qTypeText = qType === 'text' ? 'แบบพิมพ์คำตอบ' : 'แบบปรนัย 4 ตัวเลือก';
+          let msg = `เพิ่มข้อสอบข้อที่ ${newQNo} (${qTypeText}) ในวิชา "${subj.name}" เรียบร้อยแล้ว`;
 
           if (state.scriptUrl) {
             saveQuestionImageBtn.disabled = true;
@@ -2972,10 +3603,12 @@ function doPost(e) {
               subjectCode: subj.code,
               subjectName: subj.name,
               qNo: newQNo,
+              questionType: newQuestion.questionType,
               standard: newQuestion.standard,
               stem: newQuestion.stem,
               choices: newQuestion.choices,
               answerIndex: newQuestion.answerIndex,
+              correctText: newQuestion.correctText,
               explanation: newQuestion.explanation,
               imageUrl: newQuestion.imageUrl
             });
@@ -2989,6 +3622,7 @@ function doPost(e) {
           newQChoice2.value = '';
           newQChoice3.value = '';
           newQChoice4.value = '';
+          newQCorrectText.value = '';
           newQExplanation.value = '';
           imgManagerState.draftImageUrl = '';
           imgManagerState.draftMetaLabel = '';
@@ -3016,9 +3650,16 @@ function doPost(e) {
           .replace(/'/g, '&#39;');
       }
 
-      // Initialize App
+      // Initialize App & Restore Persistent Admin Settings / Google Sheet Link
+      loadPersistedConfig();
+      applySavedDurationsToSubjects();
       renderSubjectSelector();
       refreshImageManagerUI();
+      renderAdminPanelState();
+
+      if (state.scriptUrl) {
+        fetchQuestionsFromSheet(state.scriptUrl, true);
+      }
     })();
   </script>
 </body>
